@@ -1,0 +1,1239 @@
+
+<!DOCTYPE html>
+<html>
+	<head>
+		<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+		<title>v1alpha1: Go Coverage Report</title>
+		<style>
+			body {
+				background: black;
+				color: rgb(80, 80, 80);
+			}
+			body, pre, #legend span {
+				font-family: Menlo, monospace;
+				font-weight: bold;
+			}
+			#topbar {
+				background: black;
+				position: fixed;
+				top: 0; left: 0; right: 0;
+				height: 42px;
+				border-bottom: 1px solid rgb(80, 80, 80);
+			}
+			#content {
+				margin-top: 50px;
+			}
+			#nav, #legend {
+				float: left;
+				margin-left: 10px;
+			}
+			#legend {
+				margin-top: 12px;
+			}
+			#nav {
+				margin-top: 10px;
+			}
+			#legend span {
+				margin: 0 5px;
+			}
+			.cov0 { color: rgb(192, 0, 0) }
+.cov1 { color: rgb(128, 128, 128) }
+.cov2 { color: rgb(116, 140, 131) }
+.cov3 { color: rgb(104, 152, 134) }
+.cov4 { color: rgb(92, 164, 137) }
+.cov5 { color: rgb(80, 176, 140) }
+.cov6 { color: rgb(68, 188, 143) }
+.cov7 { color: rgb(56, 200, 146) }
+.cov8 { color: rgb(44, 212, 149) }
+.cov9 { color: rgb(32, 224, 152) }
+.cov10 { color: rgb(20, 236, 155) }
+
+		</style>
+	</head>
+	<body>
+		<div id="topbar">
+			<div id="nav">
+				<select id="files">
+				
+				<option value="file0">open-cluster-management.io/governance-policy-nucleus/api/v1alpha1/reflectiveResourceList.go (100.0%)</option>
+				
+				<option value="file1">open-cluster-management.io/governance-policy-nucleus/api/v1beta1/policycore_types.go (100.0%)</option>
+				
+				<option value="file2">open-cluster-management.io/governance-policy-nucleus/api/v1beta1/target.go (94.6%)</option>
+				
+				<option value="file3">open-cluster-management.io/governance-policy-nucleus/api/v1beta1/zz_generated.deepcopy.go (45.2%)</option>
+				
+				<option value="file4">open-cluster-management.io/governance-policy-nucleus/test/fakepolicy/api/v1beta1/fakepolicy_types.go (100.0%)</option>
+				
+				<option value="file5">open-cluster-management.io/governance-policy-nucleus/test/fakepolicy/api/v1beta1/zz_generated.deepcopy.go (67.9%)</option>
+				
+				<option value="file6">open-cluster-management.io/governance-policy-nucleus/test/fakepolicy/controllers/fakepolicy_controller.go (95.3%)</option>
+				
+				<option value="file7">open-cluster-management.io/governance-policy-nucleus/test/fakepolicy/main.go (61.8%)</option>
+				
+				</select>
+			</div>
+			<div id="legend">
+				<span>not tracked</span>
+			
+				<span class="cov0">no coverage</span>
+				<span class="cov1">low coverage</span>
+				<span class="cov2">*</span>
+				<span class="cov3">*</span>
+				<span class="cov4">*</span>
+				<span class="cov5">*</span>
+				<span class="cov6">*</span>
+				<span class="cov7">*</span>
+				<span class="cov8">*</span>
+				<span class="cov9">*</span>
+				<span class="cov10">high coverage</span>
+			
+			</div>
+		</div>
+		<div id="content">
+		
+		<pre class="file" id="file0" style="display: none">package v1alpha1
+
+import (
+        "fmt"
+        "reflect"
+
+        "open-cluster-management.io/governance-policy-nucleus/api/v1beta1"
+        "sigs.k8s.io/controller-runtime/pkg/client"
+)
+
+//+kubebuilder:object:generate=false
+
+// ReflectiveResourceList implements ResourceList for the wrapped client.ObjectList, by using
+// reflection. The wrapped list must have an Items field, with a slice of items which satisfy the
+// client.Object interface - most types which satisfy client.ObjectList seem to follow this
+// convention. Using this type is not recommended: implementing ResourceList yourself will generally
+// lead to better performance.
+type ReflectiveResourceList struct {
+        ClientList client.ObjectList
+}
+
+// ensure ReflectiveResourceList implements ResourceList
+var _ v1beta1.ResourceList = (*ReflectiveResourceList)(nil)
+
+// Items returns the list of items in the list. Since this implementation uses reflection, it may
+// have errors or not perform as well as a bespoke implementation for the underlying type. The
+// returned Objects are in the same order that they are in the list.
+func (l *ReflectiveResourceList) Items() ([]client.Object, error) <span class="cov7" title="49">{
+        value := reflect.ValueOf(l.ClientList)
+        if value.Kind() == reflect.Pointer </span><span class="cov6" title="43">{
+                value = value.Elem()
+        }</span>
+
+        <span class="cov7" title="49">if value.Kind() != reflect.Struct </span><span class="cov1" title="1">{
+                return nil, &amp;ReflectiveResourceListError{
+                        typeName: value.Type().PkgPath() + "." + value.Type().Name(),
+                        message:  "the underlying go Kind was not a struct",
+                }
+        }</span>
+
+        <span class="cov7" title="48">itemsField := value.FieldByName("Items")
+        if !itemsField.IsValid() </span><span class="cov1" title="1">{
+                return nil, &amp;ReflectiveResourceListError{
+                        typeName: value.Type().PkgPath() + "." + value.Type().Name(),
+                        message:  "the underlying struct does not have a field called 'Items'",
+                }
+        }</span>
+
+        <span class="cov7" title="47">if itemsField.Kind() != reflect.Slice </span><span class="cov1" title="1">{
+                return nil, &amp;ReflectiveResourceListError{
+                        typeName: value.Type().PkgPath() + "." + value.Type().Name(),
+                        message:  "the 'Items' field in the underlying struct isn't a slice",
+                }
+        }</span>
+
+        <span class="cov7" title="46">items := make([]client.Object, itemsField.Len())
+
+        for i := 0; i &lt; itemsField.Len(); i++ </span><span class="cov10" title="299">{
+                item, ok := itemsField.Index(i).Interface().(client.Object)
+                if ok </span><span class="cov1" title="1">{
+                        items[i] = item
+
+                        continue</span>
+                }
+
+                // Try a pointer receiver
+                <span class="cov9" title="298">item, ok = itemsField.Index(i).Addr().Interface().(client.Object)
+                if ok </span><span class="cov9" title="297">{
+                        items[i] = item
+
+                        continue</span>
+                }
+
+                <span class="cov1" title="1">return nil, &amp;ReflectiveResourceListError{
+                        typeName: value.Type().PkgPath() + "." + value.Type().Name(),
+                        message: "an item in the underlying struct's 'Items' slice could not be " +
+                                "type-asserted to a sigs.k8s.io/controller-runtime/pkg/client.Object",
+                }</span>
+        }
+
+        <span class="cov7" title="45">return items, nil</span>
+}
+
+func (l *ReflectiveResourceList) ObjectList() client.ObjectList <span class="cov6" title="42">{
+        return l.ClientList
+}</span>
+
+//+kubebuilder:object:generate=false
+
+type ReflectiveResourceListError struct {
+        typeName string
+        message  string
+}
+
+func (e *ReflectiveResourceListError) Error() string <span class="cov3" title="4">{
+        return fmt.Sprintf("unable to use %v as a nucleus ResourceList: %v", e.typeName, e.message)
+}</span>
+</pre>
+		
+		<pre class="file" id="file1" style="display: none">// Copyright Contributors to the Open Cluster Management project
+
+//+kubebuilder:object:generate=true
+//+groupName=policy.open-cluster-management.io
+//+kubebuilder:validation:Optional
+
+// Package v1beta1 contains API Schema definitions for the policy v1beta1 API group
+package v1beta1
+
+import (
+        "context"
+        "encoding/json"
+
+        corev1 "k8s.io/api/core/v1"
+        metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
+        "sigs.k8s.io/controller-runtime/pkg/client"
+)
+
+// NOTE: json tags are required. Any new fields you add must have json tags for
+// the fields to be serialized.
+// Important: Run "make" to regenerate code after modifying this file
+
+// PolicyCoreSpec defines fields that policies must implement to be part of the
+// Open Cluster Management policy framework. The intention is for controllers
+// to embed this struct in their *Spec definitions.
+type PolicyCoreSpec struct {
+        // Severity defines how serious the situation is when the policy is not
+        // compliant. The severity should not change the behavior of the policy, but
+        // may be read and used by other tools. Accepted values include: low,
+        // medium, high, and critical.
+        Severity Severity `json:"severity,omitempty"`
+
+        // RemediationAction indicates what the policy controller should do when the
+        // policy is not compliant. Accepted values include inform, and enforce.
+        // Note that not all policy controllers will attempt to automatically
+        // remediate a policy, even when set to "enforce".
+        RemediationAction RemediationAction `json:"remediationAction,omitempty"`
+
+        // NamespaceSelector indicates which namespaces on the cluster this policy
+        // should apply to, when the policy applies to namespaced objects.
+        NamespaceSelector NamespaceSelector `json:"namespaceSelector,omitempty"`
+}
+
+//+kubebuilder:validation:Enum=low;Low;medium;Medium;high;High;critical;Critical
+
+type Severity string
+
+//+kubebuilder:validation:Enum=Inform;inform;Enforce;enforce
+
+type RemediationAction string
+
+// IsEnforce is true when the policy controller can attempt to enforce the
+// policy by remediating it automatically. Note that not all controllers will
+// support automatic enforcement.
+func (ra RemediationAction) IsEnforce() bool <span class="cov3" title="6">{
+        return ra == "Enforce" || ra == "enforce"
+}</span>
+
+// IsInform is true when the policy controller should only report whether the
+// policy is compliant or not and should not perform any actions to attempt
+// remediation.
+func (ra RemediationAction) IsInform() bool <span class="cov3" title="6">{
+        return ra == "Inform" || ra == "inform"
+}</span>
+
+type NamespaceSelector struct {
+        *metav1.LabelSelector `json:",inline"`
+
+        // Include is a list of filepath expressions for namespaces the policy should apply to.
+        Include []NonEmptyString `json:"include,omitempty"`
+
+        // Exclude is a list of filepath expressions for namespaces the policy should _not_ apply to.
+        Exclude []NonEmptyString `json:"exclude,omitempty"`
+}
+
+// MarshalJSON returns the JSON encoding of the NamespaceSelector. The LabelSelector's matchLabels
+// and matchExpressions will only be omitted from the encoding if the LabelSelector is nil; if
+// either of them have been set but are empty, then they will be included in this JSON encoding.
+func (sel NamespaceSelector) MarshalJSON() ([]byte, error) <span class="cov7" title="306">{
+        if sel.LabelSelector == nil </span><span class="cov7" title="220">{
+                return json.Marshal(struct {
+                        Include []NonEmptyString `json:"include,omitempty"`
+                        Exclude []NonEmptyString `json:"exclude,omitempty"`
+                }{
+                        Include: sel.Include,
+                        Exclude: sel.Exclude,
+                })
+        }</span> else<span class="cov6" title="86"> {
+                return json.Marshal(struct {
+                        MatchLabels      map[string]string                 `json:"matchLabels"`
+                        MatchExpressions []metav1.LabelSelectorRequirement `json:"matchExpressions"`
+                        Include          []NonEmptyString                  `json:"include,omitempty"`
+                        Exclude          []NonEmptyString                  `json:"exclude,omitempty"`
+                }{
+                        MatchLabels:      sel.MatchLabels,
+                        MatchExpressions: sel.MatchExpressions,
+                        Include:          sel.Include,
+                        Exclude:          sel.Exclude,
+                })
+        }</span>
+}
+
+// GetNamespaces fetches all namespaces in the cluster and returns a list of the
+// namespaces that match the NamespaceSelector. The client.Reader needs access
+// for viewing namespaces, like the access given by this kubebuilder tag:
+// `//+kubebuilder:rbac:groups=core,resources=namespaces,verbs=get;list;watch`
+//
+// NOTE: unlike Target, an empty NamespaceSelector will match zero namespaces
+func (sel NamespaceSelector) GetNamespaces(ctx context.Context, r client.Reader) ([]string, error) <span class="cov7" title="242">{
+        if len(sel.Include) == 0 &amp;&amp; sel.LabelSelector == nil </span><span class="cov3" title="12">{
+                // A somewhat special case of no matches.
+                return []string{}, nil
+        }</span>
+
+        <span class="cov7" title="230">t := Target{
+                LabelSelector: sel.LabelSelector,
+                Include:       sel.Include,
+                Exclude:       sel.Exclude,
+        }
+
+        matchingNamespaces, err := t.GetMatches(ctx, r, &amp;namespaceResList{})
+        if err != nil </span><span class="cov2" title="5">{
+                return nil, err
+        }</span>
+
+        <span class="cov7" title="225">names := make([]string, len(matchingNamespaces))
+        for i, ns := range matchingNamespaces </span><span class="cov9" title="1095">{
+                names[i] = ns.GetName()
+        }</span>
+
+        <span class="cov7" title="225">return names, nil</span>
+}
+
+type namespaceResList struct {
+        corev1.NamespaceList
+}
+
+// ensure namespaceResList implements ResourceList
+var _ ResourceList = (*namespaceResList)(nil)
+
+func (l *namespaceResList) Items() ([]client.Object, error) <span class="cov7" title="228">{
+        items := make([]client.Object, len(l.NamespaceList.Items))
+        for i := range l.NamespaceList.Items </span><span class="cov10" title="1968">{
+                items[i] = &amp;l.NamespaceList.Items[i]
+        }</span>
+
+        <span class="cov7" title="228">return items, nil</span>
+}
+
+func (l *namespaceResList) ObjectList() client.ObjectList <span class="cov7" title="228">{
+        return &amp;l.NamespaceList
+}</span>
+
+//+kubebuilder:validation:MinLength=1
+
+type NonEmptyString string
+
+// PolicyCoreStatus defines fields that policies should implement as part of
+// the Open Cluster Management policy framework.
+type PolicyCoreStatus struct {
+        // ComplianceState indicates whether the policy is compliant or not.
+        // Accepted values include: Compliant, NonCompliant, and UnknownCompliancy
+        ComplianceState ComplianceState `json:"compliant,omitempty"`
+}
+
+//+kubebuilder:validation:Enum=Compliant;NonCompliant;UnknownCompliancy
+
+type ComplianceState string
+
+const (
+        // Compliant indicates that the policy controller determined there were no
+        // violations to the policy in the cluster.
+        Compliant ComplianceState = "Compliant"
+
+        // NonCompliant indicates that the policy controller found an issue in the
+        // cluster that is considered a violation.
+        NonCompliant ComplianceState = "NonCompliant"
+
+        // UnknownCompliancy indicates that the policy controller could not determine
+        // if the cluster has any violations or not.
+        UnknownCompliancy ComplianceState = "UnknownCompliancy"
+)
+
+//+kubebuilder:object:root=true
+//+kubebuilder:subresource:status
+
+// PolicyCore is the Schema for the policycores API
+type PolicyCore struct {
+        metav1.TypeMeta   `json:",inline"`
+        metav1.ObjectMeta `json:"metadata,omitempty"`
+
+        Spec   PolicyCoreSpec   `json:"spec,omitempty"`
+        Status PolicyCoreStatus `json:"status,omitempty"`
+}
+</pre>
+		
+		<pre class="file" id="file2" style="display: none">// Copyright Contributors to the Open Cluster Management project
+
+package v1beta1
+
+import (
+        "context"
+        "fmt"
+        "path/filepath"
+
+        metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
+        "k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
+        "k8s.io/client-go/dynamic"
+        "sigs.k8s.io/controller-runtime/pkg/client"
+)
+
+type Target struct {
+        *metav1.LabelSelector `json:",inline"`
+
+        // Include is a list of filepath expressions to include objects by name.
+        Include []NonEmptyString `json:"include,omitempty"`
+
+        // Exclude is a list of filepath expressions to include objects by name.
+        Exclude []NonEmptyString `json:"exclude,omitempty"`
+
+        // Namespace is the namespace to restrict the Target to. Can be empty for non-namespaced
+        // objects, or to look in all namespaces.
+        Namespace string `json:"namespace,omitempty"`
+}
+
+//+kubebuilder:object:generate=false
+
+// ResourceList is meant to wrap a concrete implementation of a client.ObjectList, giving access
+// to the items in the list. The methods should be implemented on pointer types. For example, an
+// implementation of this interface for ConfigMaps might look like:
+//
+//        import corev1 "k8s.io/api/core/v1"
+//        import "sigs.k8s.io/controller-runtime/pkg/client"
+//
+//        type configMapResList struct {
+//                corev1.ConfigMapList
+//        }
+//
+//        func (l *configMapResList) Items() ([]client.Object, error) {
+//                items := make([]client.Object, len(l.ConfigMapList.Items))
+//                for i := range l.ConfigMapList.Items {
+//                        items[i] = &amp;l.ConfigMapList.Items[i]
+//                }
+//
+//                return items, nil
+//        }
+//
+//        func (l *configMapResList) ObjectList() client.ObjectList {
+//                return &amp;l.ConfigMapList
+//        }
+type ResourceList interface {
+        ObjectList() client.ObjectList
+        Items() ([]client.Object, error)
+}
+
+// GetMatches returns a list of resources on the cluster, matched by the Target. The provided
+// ResourceList should be backed by a client.ObjectList type which must registered in the scheme of
+// the client.Reader. The items in the provided ResourceList after this method is called will not
+// necessarily equal the items matched by the Target. The items returned here will be in relatively
+// the same order as they were in the list returned by the API.
+//
+// This method should be used preferentially to `GetMatchesDynamic` because it can leverage the
+// Reader's cache.
+//
+// NOTE: unlike the NamespaceSelector, an empty Target will match *all* resources on the cluster.
+func (t Target) GetMatches(ctx context.Context, r client.Reader, list ResourceList) ([]client.Object, error) <span class="cov7" title="472">{
+        nonNilSel := t.LabelSelector
+        if nonNilSel == nil </span><span class="cov7" title="280">{ // override it to be empty if it is nil
+                nonNilSel = &amp;metav1.LabelSelector{}
+        }</span>
+
+        <span class="cov7" title="472">labelSel, err := metav1.LabelSelectorAsSelector(nonNilSel)
+        if err != nil </span><span class="cov4" title="23">{
+                return nil, err
+        }</span>
+
+        <span class="cov7" title="449">listOpts := client.ListOptions{
+                LabelSelector: labelSel,
+                Namespace:     t.Namespace,
+        }
+
+        if err := r.List(ctx, list.ObjectList(), &amp;listOpts); err != nil </span><span class="cov0" title="0">{
+                return nil, err
+        }</span>
+
+        <span class="cov7" title="449">items, err := list.Items()
+        if err != nil </span><span class="cov0" title="0">{
+                return nil, err
+        }</span>
+
+        <span class="cov7" title="449">return t.matchesByName(items)</span>
+}
+
+// GetMatchesDynamic returns a list of resources on the cluster, matched by the Target. The kind of
+// the resources is configured by the provided dynamic.ResourceInterface. If the Target specifies a
+// namespace, this method will limit the namespace of the provided Interface if possible. If the
+// provided Interface is already namespaced, the namespace of the Interface will be used (possibly
+// overriding the namespace specified in the Target). The items returned here will be in relatively
+// the same order as they were in the list returned by the API.
+//
+// NOTE: unlike the NamespaceSelector, an empty Target will match *all* resources on the cluster.
+func (t Target) GetMatchesDynamic(
+        ctx context.Context, iface dynamic.ResourceInterface,
+) ([]*unstructured.Unstructured, error) <span class="cov7" title="242">{
+        labelSel, err := metav1.LabelSelectorAsSelector(t.LabelSelector)
+        if err != nil </span><span class="cov4" title="21">{
+                return nil, err
+        }</span>
+
+        <span class="cov6" title="221">if t.Namespace != "" </span><span class="cov5" title="48">{
+                if namespaceableIface, ok := iface.(dynamic.NamespaceableResourceInterface); ok </span><span class="cov5" title="48">{
+                        iface = namespaceableIface.Namespace(t.Namespace)
+                }</span>
+        }
+
+        <span class="cov6" title="221">objs, err := iface.List(ctx, metav1.ListOptions{LabelSelector: labelSel.String()})
+        if err != nil </span><span class="cov0" title="0">{
+                return nil, err
+        }</span>
+
+        <span class="cov6" title="221">matchedObjs := make([]*unstructured.Unstructured, 0)
+
+        for _, obj := range objs.Items </span><span class="cov8" title="783">{
+                obj := obj
+
+                matched, err := t.match(obj.GetName())
+                if err != nil </span><span class="cov3" title="14">{
+                        return matchedObjs, err
+                }</span>
+
+                <span class="cov8" title="769">if matched </span><span class="cov7" title="489">{
+                        matchedObjs = append(matchedObjs, &amp;obj)
+                }</span>
+        }
+
+        <span class="cov6" title="207">return matchedObjs, nil</span>
+}
+
+// matchesByName filters a list of client.Objects by name, and returns ones that
+// match the Include and Exclude lists in the Target. The only possible returned
+// error is a wrapped filepath.ErrBadPattern.
+func (t Target) matchesByName(items []client.Object) ([]client.Object, error) <span class="cov7" title="449">{
+        matches := make([]client.Object, 0)
+
+        for _, item := range items </span><span class="cov9" title="2727">{
+                matched, err := t.match(item.GetName())
+                if err != nil </span><span class="cov4" title="17">{
+                        return nil, err
+                }</span>
+
+                <span class="cov9" title="2710">if matched </span><span class="cov9" title="1584">{
+                        matches = append(matches, item)
+                }</span>
+        }
+
+        <span class="cov7" title="432">return matches, nil</span>
+}
+
+// match returns whether the given name matches the Include and Exclude lists in
+// the Target.
+func (t Target) match(name string) (bool, error) <span class="cov10" title="3669">{
+        var err error
+
+        include := len(t.Include) == 0 // include everything if empty/unset
+
+        for _, includePattern := range t.Include </span><span class="cov9" title="3071">{
+                include, err = filepath.Match(string(includePattern), name)
+                if err != nil </span><span class="cov4" title="33">{
+                        return false, fmt.Errorf("error parsing 'include' pattern '%s': %w", string(includePattern), err)
+                }</span>
+
+                <span class="cov9" title="3038">if include </span><span class="cov9" title="2340">{
+                        break</span>
+                }
+        }
+
+        <span class="cov9" title="3636">if !include </span><span class="cov7" title="540">{
+                return false, nil
+        }</span>
+
+        <span class="cov9" title="3096">for _, excludePattern := range t.Exclude </span><span class="cov9" title="2283">{
+                exclude, err := filepath.Match(string(excludePattern), name)
+                if err != nil </span><span class="cov1" title="1">{
+                        return false, fmt.Errorf("error parsing 'exclude' pattern '%s': %w", string(excludePattern), err)
+                }</span>
+
+                <span class="cov9" title="2282">if exclude </span><span class="cov8" title="940">{
+                        return false, nil
+                }</span>
+        }
+
+        <span class="cov9" title="2155">return true, nil</span>
+}
+</pre>
+		
+		<pre class="file" id="file3" style="display: none">//go:build !ignore_autogenerated
+// +build !ignore_autogenerated
+
+// Copyright Contributors to the Open Cluster Management project
+
+// Code generated by controller-gen. DO NOT EDIT.
+
+package v1beta1
+
+import (
+        "k8s.io/apimachinery/pkg/apis/meta/v1"
+        runtime "k8s.io/apimachinery/pkg/runtime"
+)
+
+// DeepCopyInto is an autogenerated deepcopy function, copying the receiver, writing into out. in must be non-nil.
+func (in *NamespaceSelector) DeepCopyInto(out *NamespaceSelector) <span class="cov10" title="251">{
+        *out = *in
+        if in.LabelSelector != nil </span><span class="cov6" title="39">{
+                in, out := &amp;in.LabelSelector, &amp;out.LabelSelector
+                *out = new(v1.LabelSelector)
+                (*in).DeepCopyInto(*out)
+        }</span>
+        <span class="cov10" title="251">if in.Include != nil </span><span class="cov9" title="215">{
+                in, out := &amp;in.Include, &amp;out.Include
+                *out = make([]NonEmptyString, len(*in))
+                copy(*out, *in)
+        }</span>
+        <span class="cov10" title="251">if in.Exclude != nil </span><span class="cov9" title="199">{
+                in, out := &amp;in.Exclude, &amp;out.Exclude
+                *out = make([]NonEmptyString, len(*in))
+                copy(*out, *in)
+        }</span>
+}
+
+// DeepCopy is an autogenerated deepcopy function, copying the receiver, creating a new NamespaceSelector.
+func (in *NamespaceSelector) DeepCopy() *NamespaceSelector <span class="cov0" title="0">{
+        if in == nil </span><span class="cov0" title="0">{
+                return nil
+        }</span>
+        <span class="cov0" title="0">out := new(NamespaceSelector)
+        in.DeepCopyInto(out)
+        return out</span>
+}
+
+// DeepCopyInto is an autogenerated deepcopy function, copying the receiver, writing into out. in must be non-nil.
+func (in *PolicyCore) DeepCopyInto(out *PolicyCore) <span class="cov0" title="0">{
+        *out = *in
+        out.TypeMeta = in.TypeMeta
+        in.ObjectMeta.DeepCopyInto(&amp;out.ObjectMeta)
+        in.Spec.DeepCopyInto(&amp;out.Spec)
+        out.Status = in.Status
+}</span>
+
+// DeepCopy is an autogenerated deepcopy function, copying the receiver, creating a new PolicyCore.
+func (in *PolicyCore) DeepCopy() *PolicyCore <span class="cov0" title="0">{
+        if in == nil </span><span class="cov0" title="0">{
+                return nil
+        }</span>
+        <span class="cov0" title="0">out := new(PolicyCore)
+        in.DeepCopyInto(out)
+        return out</span>
+}
+
+// DeepCopyObject is an autogenerated deepcopy function, copying the receiver, creating a new runtime.Object.
+func (in *PolicyCore) DeepCopyObject() runtime.Object <span class="cov0" title="0">{
+        if c := in.DeepCopy(); c != nil </span><span class="cov0" title="0">{
+                return c
+        }</span>
+        <span class="cov0" title="0">return nil</span>
+}
+
+// DeepCopyInto is an autogenerated deepcopy function, copying the receiver, writing into out. in must be non-nil.
+func (in *PolicyCoreSpec) DeepCopyInto(out *PolicyCoreSpec) <span class="cov10" title="251">{
+        *out = *in
+        in.NamespaceSelector.DeepCopyInto(&amp;out.NamespaceSelector)
+}</span>
+
+// DeepCopy is an autogenerated deepcopy function, copying the receiver, creating a new PolicyCoreSpec.
+func (in *PolicyCoreSpec) DeepCopy() *PolicyCoreSpec <span class="cov0" title="0">{
+        if in == nil </span><span class="cov0" title="0">{
+                return nil
+        }</span>
+        <span class="cov0" title="0">out := new(PolicyCoreSpec)
+        in.DeepCopyInto(out)
+        return out</span>
+}
+
+// DeepCopyInto is an autogenerated deepcopy function, copying the receiver, writing into out. in must be non-nil.
+func (in *PolicyCoreStatus) DeepCopyInto(out *PolicyCoreStatus) <span class="cov0" title="0">{
+        *out = *in
+}</span>
+
+// DeepCopy is an autogenerated deepcopy function, copying the receiver, creating a new PolicyCoreStatus.
+func (in *PolicyCoreStatus) DeepCopy() *PolicyCoreStatus <span class="cov0" title="0">{
+        if in == nil </span><span class="cov0" title="0">{
+                return nil
+        }</span>
+        <span class="cov0" title="0">out := new(PolicyCoreStatus)
+        in.DeepCopyInto(out)
+        return out</span>
+}
+
+// DeepCopyInto is an autogenerated deepcopy function, copying the receiver, writing into out. in must be non-nil.
+func (in *Target) DeepCopyInto(out *Target) <span class="cov10" title="251">{
+        *out = *in
+        if in.LabelSelector != nil </span><span class="cov9" title="169">{
+                in, out := &amp;in.LabelSelector, &amp;out.LabelSelector
+                *out = new(v1.LabelSelector)
+                (*in).DeepCopyInto(*out)
+        }</span>
+        <span class="cov10" title="251">if in.Include != nil </span><span class="cov8" title="78">{
+                in, out := &amp;in.Include, &amp;out.Include
+                *out = make([]NonEmptyString, len(*in))
+                copy(*out, *in)
+        }</span>
+        <span class="cov10" title="251">if in.Exclude != nil </span><span class="cov6" title="28">{
+                in, out := &amp;in.Exclude, &amp;out.Exclude
+                *out = make([]NonEmptyString, len(*in))
+                copy(*out, *in)
+        }</span>
+}
+
+// DeepCopy is an autogenerated deepcopy function, copying the receiver, creating a new Target.
+func (in *Target) DeepCopy() *Target <span class="cov0" title="0">{
+        if in == nil </span><span class="cov0" title="0">{
+                return nil
+        }</span>
+        <span class="cov0" title="0">out := new(Target)
+        in.DeepCopyInto(out)
+        return out</span>
+}
+</pre>
+		
+		<pre class="file" id="file4" style="display: none">// Copyright Contributors to the Open Cluster Management project
+
+package v1beta1
+
+import (
+        metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
+
+        nucleusv1beta1 "open-cluster-management.io/governance-policy-nucleus/api/v1beta1"
+)
+
+// FakePolicySpec defines the desired state of FakePolicy
+type FakePolicySpec struct {
+        nucleusv1beta1.PolicyCoreSpec `json:",inline"`
+
+        // targetConfigMaps defines the ConfigMaps which should be examined by this policy
+        TargetConfigMaps nucleusv1beta1.Target `json:"targetConfigMaps,omitempty"`
+
+        // targetUsingReflection defines whether to use reflection to find the ConfigMaps
+        TargetUsingReflection bool `json:"targetUsingReflection,omitempty"`
+}
+
+//+kubebuilder:validation:Optional
+
+// FakePolicyStatus defines the observed state of FakePolicy
+type FakePolicyStatus struct {
+        nucleusv1beta1.PolicyCoreStatus `json:",inline"`
+
+        // SelectedNamespaces stores the list of namespaces the policy applies to
+        SelectedNamespaces []string `json:"selectedNamespaces"`
+
+        // DynamicSelectedConfigMaps stores the list of configmaps the policy applies to, as determined
+        // by `GetMatchesDynamic`
+        DynamicSelectedConfigMaps []string `json:"dynamicSelectedConfigMaps"`
+
+        // ClientSelectedConfigMaps stores the list of configmaps the policy applies to, as determined
+        // by `GetMatches`
+        ClientSelectedConfigMaps []string `json:"clientSelectedConfigMaps"`
+
+        // SelectionComplete stores whether the selection has been completed
+        SelectionComplete bool `json:"selectionComplete"`
+
+        // SelectionError stores the error from the selection, if one occurred
+        SelectionError string `json:"selectionError"`
+}
+
+//+kubebuilder:object:root=true
+//+kubebuilder:subresource:status
+
+// FakePolicy is the Schema for the fakepolicies API
+type FakePolicy struct {
+        metav1.TypeMeta   `json:",inline"`
+        metav1.ObjectMeta `json:"metadata,omitempty"`
+
+        Spec   FakePolicySpec   `json:"spec,omitempty"`
+        Status FakePolicyStatus `json:"status,omitempty"`
+}
+
+//+kubebuilder:object:root=true
+
+// FakePolicyList contains a list of FakePolicy
+type FakePolicyList struct {
+        metav1.TypeMeta `json:",inline"`
+        metav1.ListMeta `json:"metadata,omitempty"`
+        Items           []FakePolicy `json:"items"`
+}
+
+func init() <span class="cov8" title="1">{
+        SchemeBuilder.Register(&amp;FakePolicy{}, &amp;FakePolicyList{})
+}</span>
+</pre>
+		
+		<pre class="file" id="file5" style="display: none">//go:build !ignore_autogenerated
+// +build !ignore_autogenerated
+
+// Copyright Contributors to the Open Cluster Management project
+
+// Code generated by controller-gen. DO NOT EDIT.
+
+package v1beta1
+
+import (
+        runtime "k8s.io/apimachinery/pkg/runtime"
+)
+
+// DeepCopyInto is an autogenerated deepcopy function, copying the receiver, writing into out. in must be non-nil.
+func (in *FakePolicy) DeepCopyInto(out *FakePolicy) <span class="cov10" title="251">{
+        *out = *in
+        out.TypeMeta = in.TypeMeta
+        in.ObjectMeta.DeepCopyInto(&amp;out.ObjectMeta)
+        in.Spec.DeepCopyInto(&amp;out.Spec)
+        in.Status.DeepCopyInto(&amp;out.Status)
+}</span>
+
+// DeepCopy is an autogenerated deepcopy function, copying the receiver, creating a new FakePolicy.
+func (in *FakePolicy) DeepCopy() *FakePolicy <span class="cov10" title="251">{
+        if in == nil </span><span class="cov0" title="0">{
+                return nil
+        }</span>
+        <span class="cov10" title="251">out := new(FakePolicy)
+        in.DeepCopyInto(out)
+        return out</span>
+}
+
+// DeepCopyObject is an autogenerated deepcopy function, copying the receiver, creating a new runtime.Object.
+func (in *FakePolicy) DeepCopyObject() runtime.Object <span class="cov9" title="242">{
+        if c := in.DeepCopy(); c != nil </span><span class="cov9" title="242">{
+                return c
+        }</span>
+        <span class="cov0" title="0">return nil</span>
+}
+
+// DeepCopyInto is an autogenerated deepcopy function, copying the receiver, writing into out. in must be non-nil.
+func (in *FakePolicyList) DeepCopyInto(out *FakePolicyList) <span class="cov1" title="1">{
+        *out = *in
+        out.TypeMeta = in.TypeMeta
+        in.ListMeta.DeepCopyInto(&amp;out.ListMeta)
+        if in.Items != nil </span><span class="cov0" title="0">{
+                in, out := &amp;in.Items, &amp;out.Items
+                *out = make([]FakePolicy, len(*in))
+                for i := range *in </span><span class="cov0" title="0">{
+                        (*in)[i].DeepCopyInto(&amp;(*out)[i])
+                }</span>
+        }
+}
+
+// DeepCopy is an autogenerated deepcopy function, copying the receiver, creating a new FakePolicyList.
+func (in *FakePolicyList) DeepCopy() *FakePolicyList <span class="cov1" title="1">{
+        if in == nil </span><span class="cov0" title="0">{
+                return nil
+        }</span>
+        <span class="cov1" title="1">out := new(FakePolicyList)
+        in.DeepCopyInto(out)
+        return out</span>
+}
+
+// DeepCopyObject is an autogenerated deepcopy function, copying the receiver, creating a new runtime.Object.
+func (in *FakePolicyList) DeepCopyObject() runtime.Object <span class="cov1" title="1">{
+        if c := in.DeepCopy(); c != nil </span><span class="cov1" title="1">{
+                return c
+        }</span>
+        <span class="cov0" title="0">return nil</span>
+}
+
+// DeepCopyInto is an autogenerated deepcopy function, copying the receiver, writing into out. in must be non-nil.
+func (in *FakePolicySpec) DeepCopyInto(out *FakePolicySpec) <span class="cov10" title="251">{
+        *out = *in
+        in.PolicyCoreSpec.DeepCopyInto(&amp;out.PolicyCoreSpec)
+        in.TargetConfigMaps.DeepCopyInto(&amp;out.TargetConfigMaps)
+}</span>
+
+// DeepCopy is an autogenerated deepcopy function, copying the receiver, creating a new FakePolicySpec.
+func (in *FakePolicySpec) DeepCopy() *FakePolicySpec <span class="cov0" title="0">{
+        if in == nil </span><span class="cov0" title="0">{
+                return nil
+        }</span>
+        <span class="cov0" title="0">out := new(FakePolicySpec)
+        in.DeepCopyInto(out)
+        return out</span>
+}
+
+// DeepCopyInto is an autogenerated deepcopy function, copying the receiver, writing into out. in must be non-nil.
+func (in *FakePolicyStatus) DeepCopyInto(out *FakePolicyStatus) <span class="cov10" title="251">{
+        *out = *in
+        out.PolicyCoreStatus = in.PolicyCoreStatus
+        if in.SelectedNamespaces != nil </span><span class="cov9" title="156">{
+                in, out := &amp;in.SelectedNamespaces, &amp;out.SelectedNamespaces
+                *out = make([]string, len(*in))
+                copy(*out, *in)
+        }</span>
+        <span class="cov10" title="251">if in.DynamicSelectedConfigMaps != nil </span><span class="cov9" title="159">{
+                in, out := &amp;in.DynamicSelectedConfigMaps, &amp;out.DynamicSelectedConfigMaps
+                *out = make([]string, len(*in))
+                copy(*out, *in)
+        }</span>
+        <span class="cov10" title="251">if in.ClientSelectedConfigMaps != nil </span><span class="cov9" title="159">{
+                in, out := &amp;in.ClientSelectedConfigMaps, &amp;out.ClientSelectedConfigMaps
+                *out = make([]string, len(*in))
+                copy(*out, *in)
+        }</span>
+}
+
+// DeepCopy is an autogenerated deepcopy function, copying the receiver, creating a new FakePolicyStatus.
+func (in *FakePolicyStatus) DeepCopy() *FakePolicyStatus <span class="cov0" title="0">{
+        if in == nil </span><span class="cov0" title="0">{
+                return nil
+        }</span>
+        <span class="cov0" title="0">out := new(FakePolicyStatus)
+        in.DeepCopyInto(out)
+        return out</span>
+}
+</pre>
+		
+		<pre class="file" id="file6" style="display: none">// Copyright Contributors to the Open Cluster Management project
+
+package controllers
+
+import (
+        "context"
+
+        corev1 "k8s.io/api/core/v1"
+        "k8s.io/apimachinery/pkg/api/errors"
+        "k8s.io/apimachinery/pkg/runtime"
+        "k8s.io/apimachinery/pkg/runtime/schema"
+        "k8s.io/client-go/dynamic"
+        ctrl "sigs.k8s.io/controller-runtime"
+        "sigs.k8s.io/controller-runtime/pkg/client"
+        "sigs.k8s.io/controller-runtime/pkg/log"
+
+        nucleusv1alpha1 "open-cluster-management.io/governance-policy-nucleus/api/v1alpha1"
+        nucleusv1beta1 "open-cluster-management.io/governance-policy-nucleus/api/v1beta1"
+        fakev1beta1 "open-cluster-management.io/governance-policy-nucleus/test/fakepolicy/api/v1beta1"
+)
+
+// FakePolicyReconciler reconciles a FakePolicy object
+type FakePolicyReconciler struct {
+        client.Client
+        Scheme        *runtime.Scheme
+        DynamicClient *dynamic.DynamicClient
+}
+
+// Usual RBAC for fakepolicy:
+//+kubebuilder:rbac:groups=policy.open-cluster-management.io,resources=fakepolicies,verbs=get;list;watch;create;update;patch;delete
+//+kubebuilder:rbac:groups=policy.open-cluster-management.io,resources=fakepolicies/status,verbs=get;update;patch
+//+kubebuilder:rbac:groups=policy.open-cluster-management.io,resources=fakepolicies/finalizers,verbs=update
+
+// Nucleus RBAC for namespaceSelector:
+//+kubebuilder:rbac:groups=core,resources=namespaces,verbs=get;list;watch
+
+// RBAC for this fakepolicy's capabilities:
+//+kubebuilder:rbac:groups=core,resources=configmaps,verbs=get;list;watch
+
+func (r *FakePolicyReconciler) Reconcile(ctx context.Context, req ctrl.Request) (ctrl.Result, error) <span class="cov9" title="312">{
+        log := log.FromContext(ctx)
+
+        policy := &amp;fakev1beta1.FakePolicy{}
+        if err := r.Get(ctx, req.NamespacedName, policy); err != nil </span><span class="cov7" title="70">{
+                if errors.IsNotFound(err) </span><span class="cov7" title="70">{
+                        // Request object not found, probably deleted
+                        return ctrl.Result{}, nil
+                }</span>
+
+                <span class="cov0" title="0">log.Error(err, "Failed to get FakePolicy")
+
+                return ctrl.Result{}, err</span>
+        }
+
+        <span class="cov8" title="242">policy.Status.SelectionError = ""
+
+        selectedNamespaces, err := policy.Spec.NamespaceSelector.GetNamespaces(ctx, r.Client)
+        if err != nil </span><span class="cov3" title="5">{
+                log.Error(err, "Failed to GetNamespaces using NamespaceSelector",
+                        "selector", policy.Spec.NamespaceSelector)
+
+                policy.Status.SelectionError = err.Error()
+        }</span>
+
+        <span class="cov8" title="242">policy.Status.SelectedNamespaces = selectedNamespaces
+
+        cmIface := r.DynamicClient.Resource(schema.GroupVersionResource{
+                Group:    "",
+                Version:  "v1",
+                Resource: "configmaps",
+        })
+
+        dynamicMatchedCMs, err := policy.Spec.TargetConfigMaps.GetMatchesDynamic(ctx, cmIface)
+        if err != nil </span><span class="cov6" title="35">{
+                log.Error(err, "Failed to GetMatchesDynamic for the TargetConfigMaps",
+                        "target", policy.Spec.TargetConfigMaps)
+
+                policy.Status.SelectionError = err.Error()
+        }</span>
+
+        <span class="cov8" title="242">policy.Status.DynamicSelectedConfigMaps = make([]string, len(dynamicMatchedCMs))
+        for i, cm := range dynamicMatchedCMs </span><span class="cov9" title="489">{
+                policy.Status.DynamicSelectedConfigMaps[i] = cm.GetNamespace() + "/" + cm.GetName()
+        }</span>
+
+        <span class="cov8" title="242">var list nucleusv1beta1.ResourceList
+
+        if policy.Spec.TargetUsingReflection </span><span class="cov6" title="49">{
+                list = &amp;nucleusv1alpha1.ReflectiveResourceList{ClientList: &amp;corev1.ConfigMapList{}}
+        }</span> else<span class="cov8" title="193"> {
+                list = &amp;configMapResList{}
+        }</span>
+
+        <span class="cov8" title="242">clientMatchedCMs, err := policy.Spec.TargetConfigMaps.GetMatches(ctx, r.Client, list)
+        if err != nil </span><span class="cov6" title="35">{
+                log.Error(err, "Failed to GetMatches for the TargetConfigMaps",
+                        "target", policy.Spec.TargetConfigMaps)
+
+                policy.Status.SelectionError = err.Error()
+        }</span>
+
+        <span class="cov8" title="242">policy.Status.ClientSelectedConfigMaps = make([]string, len(clientMatchedCMs))
+        for i, cm := range clientMatchedCMs </span><span class="cov9" title="489">{
+                policy.Status.ClientSelectedConfigMaps[i] = cm.GetNamespace() + "/" + cm.GetName()
+        }</span>
+
+        <span class="cov8" title="242">policy.Status.SelectionComplete = true
+
+        if err := r.Status().Update(ctx, policy); err != nil </span><span class="cov6" title="68">{
+                log.Error(err, "Failed to update status")
+
+                return ctrl.Result{}, err
+        }</span>
+
+        <span class="cov8" title="174">return ctrl.Result{}, nil</span>
+}
+
+type configMapResList struct {
+        corev1.ConfigMapList
+}
+
+// ensure configMapResList implements ResourceList
+var _ nucleusv1beta1.ResourceList = (*configMapResList)(nil)
+
+func (l *configMapResList) Items() ([]client.Object, error) <span class="cov8" title="179">{
+        items := make([]client.Object, len(l.ConfigMapList.Items))
+        for i := range l.ConfigMapList.Items </span><span class="cov10" title="575">{
+                items[i] = &amp;l.ConfigMapList.Items[i]
+        }</span>
+
+        <span class="cov8" title="179">return items, nil</span>
+}
+
+func (l *configMapResList) ObjectList() client.ObjectList <span class="cov8" title="179">{
+        return &amp;l.ConfigMapList
+}</span>
+
+// SetupWithManager sets up the controller with the Manager.
+func (r *FakePolicyReconciler) SetupWithManager(mgr ctrl.Manager) error <span class="cov1" title="1">{
+        return ctrl.NewControllerManagedBy(mgr).
+                For(&amp;fakev1beta1.FakePolicy{}).
+                Complete(r)
+}</span>
+</pre>
+		
+		<pre class="file" id="file7" style="display: none">// Copyright Contributors to the Open Cluster Management project
+
+package fakepolicy
+
+import (
+        "context"
+        "flag"
+        "os"
+
+        "k8s.io/apimachinery/pkg/runtime"
+        utilruntime "k8s.io/apimachinery/pkg/util/runtime"
+        "k8s.io/client-go/dynamic"
+        clientgoscheme "k8s.io/client-go/kubernetes/scheme"
+        "k8s.io/client-go/rest"
+        ctrl "sigs.k8s.io/controller-runtime"
+        "sigs.k8s.io/controller-runtime/pkg/healthz"
+        "sigs.k8s.io/controller-runtime/pkg/metrics/server"
+
+        "github.com/go-logr/zapr"
+        "github.com/stolostron/go-log-utils/zaputil"
+        "k8s.io/klog/v2"
+
+        fakev1beta1 "open-cluster-management.io/governance-policy-nucleus/test/fakepolicy/api/v1beta1"
+        "open-cluster-management.io/governance-policy-nucleus/test/fakepolicy/controllers"
+        //+kubebuilder:scaffold:imports
+)
+
+var scheme = runtime.NewScheme()
+
+func init() <span class="cov8" title="1">{
+        utilruntime.Must(clientgoscheme.AddToScheme(scheme))
+        //+kubebuilder:scaffold:scheme
+        utilruntime.Must(fakev1beta1.AddToScheme(scheme))
+}</span>
+
+//nolint:unused
+func main() <span class="cov0" title="0">{
+        if err := Run(context.Background(), nil); err != nil </span><span class="cov0" title="0">{
+                os.Exit(1)
+        }</span>
+}
+
+func Run(parentCtx context.Context, cfg *rest.Config) error <span class="cov8" title="1">{
+        zflags := zaputil.NewFlagConfig()
+        zflags.Bind(flag.CommandLine)
+        klog.InitFlags(flag.CommandLine)
+
+        var metricsAddr string
+        var enableLeaderElection bool
+        var probeAddr string
+
+        flag.StringVar(&amp;metricsAddr, "metrics-bind-address", "0",
+                "The address the metric endpoint binds to. Disabled by default, but conventionally :8080")
+        flag.StringVar(&amp;probeAddr, "health-probe-bind-address", "0",
+                "The address the probe endpoint binds to. Disabled by default, but conventionally :8081")
+        flag.BoolVar(&amp;enableLeaderElection, "leader-elect", false,
+                "Enable leader election for controller manager. "+
+                        "Enabling this will ensure there is only one active controller manager.")
+
+        flag.Parse()
+
+        ctrlZap, err := zflags.BuildForCtrl()
+        if err != nil </span><span class="cov0" title="0">{
+                return err
+        }</span>
+
+        <span class="cov8" title="1">ctrl.SetLogger(zapr.NewLogger(ctrlZap))
+        setupLog := ctrl.Log.WithName("setup")
+
+        klogZap, err := zaputil.BuildForKlog(zflags.GetConfig(), flag.CommandLine)
+        if err != nil </span><span class="cov0" title="0">{
+                return err
+        }</span>
+
+        <span class="cov8" title="1">klog.SetLogger(zapr.NewLogger(klogZap).WithName("klog"))
+
+        if cfg == nil </span><span class="cov0" title="0">{
+                var err error
+
+                cfg, err = ctrl.GetConfig()
+                if err != nil </span><span class="cov0" title="0">{
+                        setupLog.Error(err, "unable to get kubernetes config")
+
+                        return err
+                }</span>
+        }
+
+        <span class="cov8" title="1">mgr, err := ctrl.NewManager(cfg, ctrl.Options{
+                Scheme:                 scheme,
+                Metrics:                server.Options{BindAddress: metricsAddr},
+                HealthProbeBindAddress: probeAddr,
+                LeaderElection:         enableLeaderElection,
+                LeaderElectionID:       "8b5e65ab.open-cluster-management.io",
+        })
+        if err != nil </span><span class="cov0" title="0">{
+                setupLog.Error(err, "unable to start manager")
+
+                return err
+        }</span>
+
+        <span class="cov8" title="1">dynClient, err := dynamic.NewForConfig(cfg)
+        if err != nil </span><span class="cov0" title="0">{
+                setupLog.Error(err, "unable to create dynamic client")
+
+                return err
+        }</span>
+
+        <span class="cov8" title="1">if err = (&amp;controllers.FakePolicyReconciler{
+                Client:        mgr.GetClient(),
+                Scheme:        mgr.GetScheme(),
+                DynamicClient: dynClient,
+        }).SetupWithManager(mgr); err != nil </span><span class="cov0" title="0">{
+                setupLog.Error(err, "unable to create controller", "controller", "FakePolicy")
+
+                return err
+        }</span>
+        //+kubebuilder:scaffold:builder
+
+        <span class="cov8" title="1">if err := mgr.AddHealthzCheck("healthz", healthz.Ping); err != nil </span><span class="cov0" title="0">{
+                setupLog.Error(err, "unable to set up health check")
+
+                return err
+        }</span>
+
+        <span class="cov8" title="1">if err := mgr.AddReadyzCheck("readyz", healthz.Ping); err != nil </span><span class="cov0" title="0">{
+                setupLog.Error(err, "unable to set up ready check")
+
+                return err
+        }</span>
+
+        <span class="cov8" title="1">setupLog.Info("starting manager")
+
+        managerCtx, cancel := context.WithCancel(parentCtx)
+
+        go func() </span><span class="cov8" title="1">{
+                // It would be nicer if this could take a parent context,
+                // but this will work to cancel the manager on those signals.
+                &lt;-ctrl.SetupSignalHandler().Done()
+                cancel()
+        }</span>()
+
+        <span class="cov8" title="1">if err := mgr.Start(managerCtx); err != nil </span><span class="cov0" title="0">{
+                setupLog.Error(err, "problem running manager")
+
+                return err
+        }</span>
+
+        <span class="cov8" title="1">return nil</span>
+}
+</pre>
+		
+		</div>
+	</body>
+	<script>
+	(function() {
+		var files = document.getElementById('files');
+		var visible;
+		files.addEventListener('change', onChange, false);
+		function select(part) {
+			if (visible)
+				visible.style.display = 'none';
+			visible = document.getElementById(part);
+			if (!visible)
+				return;
+			files.value = part;
+			visible.style.display = 'block';
+			location.hash = part;
+		}
+		function onChange() {
+			select(files.value);
+			window.scrollTo(0, 0);
+		}
+		if (location.hash != "") {
+			select(location.hash.substr(1));
+		}
+		if (!visible) {
+			select("file0");
+		}
+	})();
+	</script>
+</html>
