@@ -65,13 +65,19 @@
 				
 				<option value="file4">open-cluster-management.io/governance-policy-nucleus/api/v1beta1/zz_generated.deepcopy.go (50.7%)</option>
 				
-				<option value="file5">open-cluster-management.io/governance-policy-nucleus/test/fakepolicy/api/v1beta1/fakepolicy_types.go (100.0%)</option>
+				<option value="file5">open-cluster-management.io/governance-policy-nucleus/pkg/testutils/courtesies.go (100.0%)</option>
 				
-				<option value="file6">open-cluster-management.io/governance-policy-nucleus/test/fakepolicy/api/v1beta1/zz_generated.deepcopy.go (59.1%)</option>
+				<option value="file6">open-cluster-management.io/governance-policy-nucleus/pkg/testutils/toolkit.go (69.2%)</option>
 				
-				<option value="file7">open-cluster-management.io/governance-policy-nucleus/test/fakepolicy/controllers/fakepolicy_controller.go (96.7%)</option>
+				<option value="file7">open-cluster-management.io/governance-policy-nucleus/test/fakepolicy/api/v1beta1/fakepolicy_types.go (100.0%)</option>
 				
-				<option value="file8">open-cluster-management.io/governance-policy-nucleus/test/fakepolicy/main.go (61.8%)</option>
+				<option value="file8">open-cluster-management.io/governance-policy-nucleus/test/fakepolicy/api/v1beta1/zz_generated.deepcopy.go (59.1%)</option>
+				
+				<option value="file9">open-cluster-management.io/governance-policy-nucleus/test/fakepolicy/controllers/fakepolicy_controller.go (96.7%)</option>
+				
+				<option value="file10">open-cluster-management.io/governance-policy-nucleus/test/fakepolicy/main.go (61.8%)</option>
+				
+				<option value="file11">open-cluster-management.io/governance-policy-nucleus/test/fakepolicy/test/utils/utils.go (100.0%)</option>
 				
 				</select>
 			</div>
@@ -206,33 +212,33 @@ import (
 
 // GetCondition returns the existing index and condition on the status matching the given type. If
 // no condition of that type is found, it will return -1 as the index.
-func (status PolicyCoreStatus) GetCondition(condType string) (int, metav1.Condition) <span class="cov9" title="437">{
-        for i, cond := range status.Conditions </span><span class="cov10" title="697">{
-                if cond.Type == condType </span><span class="cov8" title="266">{
+func (status PolicyCoreStatus) GetCondition(condType string) (int, metav1.Condition) <span class="cov9" title="485">{
+        for i, cond := range status.Conditions </span><span class="cov10" title="754">{
+                if cond.Type == condType </span><span class="cov8" title="275">{
                         return i, cond
                 }</span>
         }
 
-        <span class="cov8" title="171">return -1, metav1.Condition{}</span>
+        <span class="cov8" title="210">return -1, metav1.Condition{}</span>
 }
 
 // UpdateCondition modifies the specified condition in the status or adds it if not present,
 // ensuring conditions remain sorted by Type. Returns true if the condition was updated or added.
-func (status *PolicyCoreStatus) UpdateCondition(newCond metav1.Condition) (changed bool) <span class="cov9" title="341">{
+func (status *PolicyCoreStatus) UpdateCondition(newCond metav1.Condition) (changed bool) <span class="cov9" title="389">{
         idx, existingCond := status.GetCondition(newCond.Type)
-        if idx == -1 </span><span class="cov8" title="170">{
-                if newCond.LastTransitionTime.IsZero() </span><span class="cov8" title="170">{
+        if idx == -1 </span><span class="cov8" title="209">{
+                if newCond.LastTransitionTime.IsZero() </span><span class="cov8" title="209">{
                         newCond.LastTransitionTime = metav1.Now()
                 }</span>
 
-                <span class="cov8" title="170">status.Conditions = append(status.Conditions, newCond)
+                <span class="cov8" title="209">status.Conditions = append(status.Conditions, newCond)
 
-                sort.SliceStable(status.Conditions, func(i, j int) bool </span><span class="cov8" title="234">{
+                sort.SliceStable(status.Conditions, func(i, j int) bool </span><span class="cov8" title="286">{
                         return status.Conditions[i].Type &lt; status.Conditions[j].Type
                 }</span>)
 
-                <span class="cov8" title="170">return true</span>
-        } else<span class="cov8" title="171"> if condSemanticallyChanged(newCond, existingCond) </span><span class="cov1" title="2">{
+                <span class="cov8" title="209">return true</span>
+        } else<span class="cov8" title="180"> if condSemanticallyChanged(newCond, existingCond) </span><span class="cov1" title="2">{
                 if newCond.LastTransitionTime.IsZero() </span><span class="cov1" title="2">{
                         newCond.LastTransitionTime = metav1.Now()
                 }</span>
@@ -244,10 +250,10 @@ func (status *PolicyCoreStatus) UpdateCondition(newCond metav1.Condition) (chang
                 return true</span>
         }
 
-        <span class="cov8" title="169">return false</span>
+        <span class="cov8" title="178">return false</span>
 }
 
-func condSemanticallyChanged(newCond, oldCond metav1.Condition) bool <span class="cov8" title="171">{
+func condSemanticallyChanged(newCond, oldCond metav1.Condition) bool <span class="cov8" title="180">{
         return newCond.Message != oldCond.Message ||
                 newCond.Reason != oldCond.Reason ||
                 newCond.Status != oldCond.Status
@@ -328,8 +334,8 @@ type NamespaceSelector struct {
 // MarshalJSON returns the JSON encoding of the NamespaceSelector. The LabelSelector's matchLabels
 // and matchExpressions will only be omitted from the encoding if the LabelSelector is nil; if
 // either of them have been set but are empty, then they will be included in this JSON encoding.
-func (sel NamespaceSelector) MarshalJSON() ([]byte, error) <span class="cov8" title="176">{
-        if sel.LabelSelector == nil </span><span class="cov7" title="102">{
+func (sel NamespaceSelector) MarshalJSON() ([]byte, error) <span class="cov7" title="192">{
+        if sel.LabelSelector == nil </span><span class="cov7" title="115">{
                 return json.Marshal(struct {
                         Include []NonEmptyString `json:"include,omitempty"`
                         Exclude []NonEmptyString `json:"exclude,omitempty"`
@@ -337,7 +343,7 @@ func (sel NamespaceSelector) MarshalJSON() ([]byte, error) <span class="cov8" ti
                         Include: sel.Include,
                         Exclude: sel.Exclude,
                 })
-        }</span> else<span class="cov7" title="74"> {
+        }</span> else<span class="cov6" title="77"> {
                 return json.Marshal(struct {
                         MatchLabels      map[string]string                 `json:"matchLabels"`
                         MatchExpressions []metav1.LabelSelectorRequirement `json:"matchExpressions"`
@@ -358,13 +364,13 @@ func (sel NamespaceSelector) MarshalJSON() ([]byte, error) <span class="cov8" ti
 // `//+kubebuilder:rbac:groups=core,resources=namespaces,verbs=get;list;watch`
 //
 // NOTE: unlike Target, an empty NamespaceSelector will match zero namespaces
-func (sel NamespaceSelector) GetNamespaces(ctx context.Context, r client.Reader) ([]string, error) <span class="cov7" title="112">{
-        if len(sel.Include) == 0 &amp;&amp; sel.LabelSelector == nil </span><span class="cov3" title="8">{
+func (sel NamespaceSelector) GetNamespaces(ctx context.Context, r client.Reader) ([]string, error) <span class="cov7" title="128">{
+        if len(sel.Include) == 0 &amp;&amp; sel.LabelSelector == nil </span><span class="cov4" title="11">{
                 // A somewhat special case of no matches.
                 return []string{}, nil
         }</span>
 
-        <span class="cov7" title="104">t := Target{
+        <span class="cov7" title="117">t := Target{
                 LabelSelector: sel.LabelSelector,
                 Include:       sel.Include,
                 Exclude:       sel.Exclude,
@@ -375,12 +381,12 @@ func (sel NamespaceSelector) GetNamespaces(ctx context.Context, r client.Reader)
                 return nil, err
         }</span>
 
-        <span class="cov7" title="100">names := make([]string, len(matchingNamespaces))
-        for i, ns := range matchingNamespaces </span><span class="cov8" title="186">{
+        <span class="cov7" title="113">names := make([]string, len(matchingNamespaces))
+        for i, ns := range matchingNamespaces </span><span class="cov9" title="526">{
                 names[i] = ns.GetName()
         }</span>
 
-        <span class="cov7" title="100">return names, nil</span>
+        <span class="cov7" title="113">return names, nil</span>
 }
 
 type namespaceResList struct {
@@ -390,16 +396,16 @@ type namespaceResList struct {
 // ensure namespaceResList implements ResourceList
 var _ ResourceList = (*namespaceResList)(nil)
 
-func (l *namespaceResList) Items() ([]client.Object, error) <span class="cov7" title="102">{
+func (l *namespaceResList) Items() ([]client.Object, error) <span class="cov7" title="115">{
         items := make([]client.Object, len(l.NamespaceList.Items))
-        for i := range l.NamespaceList.Items </span><span class="cov10" title="522">{
+        for i := range l.NamespaceList.Items </span><span class="cov10" title="975">{
                 items[i] = &amp;l.NamespaceList.Items[i]
         }</span>
 
-        <span class="cov7" title="102">return items, nil</span>
+        <span class="cov7" title="115">return items, nil</span>
 }
 
-func (l *namespaceResList) ObjectList() client.ObjectList <span class="cov7" title="102">{
+func (l *namespaceResList) ObjectList() client.ObjectList <span class="cov7" title="115">{
         return &amp;l.NamespaceList
 }</span>
 
@@ -448,30 +454,6 @@ type PolicyCore struct {
 
         Spec   PolicyCoreSpec   `json:"spec,omitempty"`
         Status PolicyCoreStatus `json:"status,omitempty"`
-}
-
-//+kubebuilder:object:generate=false
-
-// PolicyLike is an interface that policies should implement so that they can be worked with
-// generically, without worrying about the specific kind of policy.
-type PolicyLike interface {
-        client.Object
-
-        // The ComplianceState (Compliant/NonCompliant) of the specific policy.
-        ComplianceState() ComplianceState
-
-        // A human-readable string describing the current state of the policy, and why it is either
-        // Compliant or NonCompliant.
-        ComplianceMessage() string
-
-        // The "parent" object on this cluster for the specific policy. Generally a Policy, in the API
-        // GroupVersion `policy.open-cluster-management.io/v1`. For namespaced kinds of policies, this
-        // will usually be the owner of the policy. For cluster-scoped policies, this must be stored
-        // some other way.
-        Parent() metav1.OwnerReference
-
-        // The namespace of the "parent" object.
-        ParentNamespace() string
 }
 </pre>
 		
@@ -544,18 +526,18 @@ type ResourceList interface {
 // Reader's cache.
 //
 // NOTE: unlike the NamespaceSelector, an empty Target will match *all* resources on the cluster.
-func (t Target) GetMatches(ctx context.Context, r client.Reader, list ResourceList) ([]client.Object, error) <span class="cov7" title="216">{
+func (t Target) GetMatches(ctx context.Context, r client.Reader, list ResourceList) ([]client.Object, error) <span class="cov7" title="245">{
         nonNilSel := t.LabelSelector
-        if nonNilSel == nil </span><span class="cov6" title="121">{ // override it to be empty if it is nil
+        if nonNilSel == nil </span><span class="cov6" title="130">{ // override it to be empty if it is nil
                 nonNilSel = &amp;metav1.LabelSelector{}
         }</span>
 
-        <span class="cov7" title="216">labelSel, err := metav1.LabelSelectorAsSelector(nonNilSel)
+        <span class="cov7" title="245">labelSel, err := metav1.LabelSelectorAsSelector(nonNilSel)
         if err != nil </span><span class="cov3" title="8">{
                 return nil, err
         }</span>
 
-        <span class="cov7" title="208">listOpts := client.ListOptions{
+        <span class="cov7" title="237">listOpts := client.ListOptions{
                 LabelSelector: labelSel,
                 Namespace:     t.Namespace,
         }
@@ -564,12 +546,12 @@ func (t Target) GetMatches(ctx context.Context, r client.Reader, list ResourceLi
                 return nil, err
         }</span>
 
-        <span class="cov7" title="208">items, err := list.Items()
+        <span class="cov7" title="237">items, err := list.Items()
         if err != nil </span><span class="cov0" title="0">{
                 return nil, err
         }</span>
 
-        <span class="cov7" title="208">return t.matchesByName(items)</span>
+        <span class="cov7" title="237">return t.matchesByName(items)</span>
 }
 
 // GetMatchesDynamic returns a list of resources on the cluster, matched by the Target. The kind of
@@ -582,26 +564,26 @@ func (t Target) GetMatches(ctx context.Context, r client.Reader, list ResourceLi
 // NOTE: unlike the NamespaceSelector, an empty Target will match *all* resources on the cluster.
 func (t Target) GetMatchesDynamic(
         ctx context.Context, iface dynamic.ResourceInterface,
-) ([]*unstructured.Unstructured, error) <span class="cov6" title="112">{
+) ([]*unstructured.Unstructured, error) <span class="cov6" title="128">{
         labelSel, err := metav1.LabelSelectorAsSelector(t.LabelSelector)
         if err != nil </span><span class="cov3" title="6">{
                 return nil, err
         }</span>
 
-        <span class="cov6" title="106">if t.Namespace != "" </span><span class="cov4" title="20">{
+        <span class="cov6" title="122">if t.Namespace != "" </span><span class="cov4" title="20">{
                 if namespaceableIface, ok := iface.(dynamic.NamespaceableResourceInterface); ok </span><span class="cov4" title="20">{
                         iface = namespaceableIface.Namespace(t.Namespace)
                 }</span>
         }
 
-        <span class="cov6" title="106">objs, err := iface.List(ctx, metav1.ListOptions{LabelSelector: labelSel.String()})
+        <span class="cov6" title="122">objs, err := iface.List(ctx, metav1.ListOptions{LabelSelector: labelSel.String()})
         if err != nil </span><span class="cov0" title="0">{
                 return nil, err
         }</span>
 
-        <span class="cov6" title="106">matchedObjs := make([]*unstructured.Unstructured, 0)
+        <span class="cov6" title="122">matchedObjs := make([]*unstructured.Unstructured, 0)
 
-        for _, obj := range objs.Items </span><span class="cov8" title="381">{
+        for _, obj := range objs.Items </span><span class="cov8" title="372">{
                 obj := obj
 
                 matched, err := t.match(obj.GetName())
@@ -609,68 +591,68 @@ func (t Target) GetMatchesDynamic(
                         return matchedObjs, err
                 }</span>
 
-                <span class="cov8" title="375">if matched </span><span class="cov7" title="227">{
+                <span class="cov8" title="366">if matched </span><span class="cov7" title="218">{
                         matchedObjs = append(matchedObjs, &amp;obj)
                 }</span>
         }
 
-        <span class="cov6" title="100">return matchedObjs, nil</span>
+        <span class="cov6" title="116">return matchedObjs, nil</span>
 }
 
 // matchesByName filters a list of client.Objects by name, and returns ones that
 // match the Include and Exclude lists in the Target. The only possible returned
 // error is a wrapped filepath.ErrBadPattern.
-func (t Target) matchesByName(items []client.Object) ([]client.Object, error) <span class="cov7" title="208">{
+func (t Target) matchesByName(items []client.Object) ([]client.Object, error) <span class="cov7" title="237">{
         matches := make([]client.Object, 0)
 
-        for _, item := range items </span><span class="cov9" title="894">{
+        for _, item := range items </span><span class="cov9" title="1331">{
                 matched, err := t.match(item.GetName())
                 if err != nil </span><span class="cov3" title="8">{
                         return nil, err
                 }</span>
 
-                <span class="cov9" title="886">if matched </span><span class="cov8" title="420">{
+                <span class="cov9" title="1323">if matched </span><span class="cov8" title="744">{
                         matches = append(matches, item)
                 }</span>
         }
 
-        <span class="cov7" title="200">return matches, nil</span>
+        <span class="cov7" title="229">return matches, nil</span>
 }
 
 // match returns whether the given name matches the Include and Exclude lists in
 // the Target.
-func (t Target) match(name string) (bool, error) <span class="cov10" title="1434">{
+func (t Target) match(name string) (bool, error) <span class="cov10" title="1862">{
         var err error
 
         include := len(t.Include) == 0 // include everything if empty/unset
 
-        for _, includePattern := range t.Include </span><span class="cov9" title="1159">{
+        for _, includePattern := range t.Include </span><span class="cov9" title="1612">{
                 include, err = filepath.Match(string(includePattern), name)
                 if err != nil </span><span class="cov4" title="16">{
                         return false, fmt.Errorf("error parsing 'include' pattern '%s': %w", string(includePattern), err)
                 }</span>
 
-                <span class="cov9" title="1143">if include </span><span class="cov9" title="673">{
+                <span class="cov9" title="1596">if include </span><span class="cov9" title="1126">{
                         break</span>
                 }
         }
 
-        <span class="cov9" title="1418">if !include </span><span class="cov8" title="366">{
+        <span class="cov9" title="1846">if !include </span><span class="cov8" title="366">{
                 return false, nil
         }</span>
 
-        <span class="cov9" title="1052">for _, excludePattern := range t.Exclude </span><span class="cov8" title="617">{
+        <span class="cov9" title="1480">for _, excludePattern := range t.Exclude </span><span class="cov9" title="1061">{
                 exclude, err := filepath.Match(string(excludePattern), name)
                 if err != nil </span><span class="cov1" title="1">{
                         return false, fmt.Errorf("error parsing 'exclude' pattern '%s': %w", string(excludePattern), err)
                 }</span>
 
-                <span class="cov8" title="616">if exclude </span><span class="cov8" title="322">{
+                <span class="cov9" title="1060">if exclude </span><span class="cov8" title="435">{
                         return false, nil
                 }</span>
         }
 
-        <span class="cov9" title="729">return true, nil</span>
+        <span class="cov9" title="1044">return true, nil</span>
 }
 </pre>
 		
@@ -688,19 +670,19 @@ import (
 )
 
 // DeepCopyInto is an autogenerated deepcopy function, copying the receiver, writing into out. in must be non-nil.
-func (in *NamespaceSelector) DeepCopyInto(out *NamespaceSelector) <span class="cov9" title="121">{
+func (in *NamespaceSelector) DeepCopyInto(out *NamespaceSelector) <span class="cov9" title="137">{
         *out = *in
-        if in.LabelSelector != nil </span><span class="cov6" title="27">{
+        if in.LabelSelector != nil </span><span class="cov6" title="30">{
                 in, out := &amp;in.LabelSelector, &amp;out.LabelSelector
                 *out = new(v1.LabelSelector)
                 (*in).DeepCopyInto(*out)
         }</span>
-        <span class="cov9" title="121">if in.Include != nil </span><span class="cov9" title="96">{
+        <span class="cov9" title="137">if in.Include != nil </span><span class="cov9" title="109">{
                 in, out := &amp;in.Include, &amp;out.Include
                 *out = make([]NonEmptyString, len(*in))
                 copy(*out, *in)
         }</span>
-        <span class="cov9" title="121">if in.Exclude != nil </span><span class="cov8" title="80">{
+        <span class="cov9" title="137">if in.Exclude != nil </span><span class="cov8" title="94">{
                 in, out := &amp;in.Exclude, &amp;out.Exclude
                 *out = make([]NonEmptyString, len(*in))
                 copy(*out, *in)
@@ -745,7 +727,7 @@ func (in *PolicyCore) DeepCopyObject() runtime.Object <span class="cov0" title="
 }
 
 // DeepCopyInto is an autogenerated deepcopy function, copying the receiver, writing into out. in must be non-nil.
-func (in *PolicyCoreSpec) DeepCopyInto(out *PolicyCoreSpec) <span class="cov9" title="121">{
+func (in *PolicyCoreSpec) DeepCopyInto(out *PolicyCoreSpec) <span class="cov9" title="137">{
         *out = *in
         in.NamespaceSelector.DeepCopyInto(&amp;out.NamespaceSelector)
 }</span>
@@ -761,12 +743,12 @@ func (in *PolicyCoreSpec) DeepCopy() *PolicyCoreSpec <span class="cov0" title="0
 }
 
 // DeepCopyInto is an autogenerated deepcopy function, copying the receiver, writing into out. in must be non-nil.
-func (in *PolicyCoreStatus) DeepCopyInto(out *PolicyCoreStatus) <span class="cov9" title="121">{
+func (in *PolicyCoreStatus) DeepCopyInto(out *PolicyCoreStatus) <span class="cov9" title="137">{
         *out = *in
-        if in.Conditions != nil </span><span class="cov8" title="56">{
+        if in.Conditions != nil </span><span class="cov8" title="59">{
                 in, out := &amp;in.Conditions, &amp;out.Conditions
                 *out = make([]v1.Condition, len(*in))
-                for i := range *in </span><span class="cov10" title="168">{
+                for i := range *in </span><span class="cov10" title="177">{
                         (*in)[i].DeepCopyInto(&amp;(*out)[i])
                 }</span>
         }
@@ -783,19 +765,19 @@ func (in *PolicyCoreStatus) DeepCopy() *PolicyCoreStatus <span class="cov0" titl
 }
 
 // DeepCopyInto is an autogenerated deepcopy function, copying the receiver, writing into out. in must be non-nil.
-func (in *Target) DeepCopyInto(out *Target) <span class="cov9" title="121">{
+func (in *Target) DeepCopyInto(out *Target) <span class="cov9" title="137">{
         *out = *in
-        if in.LabelSelector != nil </span><span class="cov8" title="84">{
+        if in.LabelSelector != nil </span><span class="cov9" title="101">{
                 in, out := &amp;in.LabelSelector, &amp;out.LabelSelector
                 *out = new(v1.LabelSelector)
                 (*in).DeepCopyInto(*out)
         }</span>
-        <span class="cov9" title="121">if in.Include != nil </span><span class="cov7" title="36">{
+        <span class="cov9" title="137">if in.Include != nil </span><span class="cov7" title="36">{
                 in, out := &amp;in.Include, &amp;out.Include
                 *out = make([]NonEmptyString, len(*in))
                 copy(*out, *in)
         }</span>
-        <span class="cov9" title="121">if in.Exclude != nil </span><span class="cov5" title="12">{
+        <span class="cov9" title="137">if in.Exclude != nil </span><span class="cov5" title="12">{
                 in, out := &amp;in.Exclude, &amp;out.Exclude
                 *out = make([]NonEmptyString, len(*in))
                 copy(*out, *in)
@@ -814,6 +796,101 @@ func (in *Target) DeepCopy() *Target <span class="cov0" title="0">{
 </pre>
 		
 		<pre class="file" id="file5" style="display: none">// Copyright Contributors to the Open Cluster Management project
+
+package testutils
+
+import (
+        "k8s.io/apimachinery/pkg/types"
+        "sigs.k8s.io/controller-runtime/pkg/client"
+)
+
+func ObjNN(obj client.Object) types.NamespacedName <span class="cov10" title="135">{
+        return types.NamespacedName{
+                Namespace: obj.GetNamespace(),
+                Name:      obj.GetName(),
+        }
+}</span>
+</pre>
+		
+		<pre class="file" id="file6" style="display: none">// Copyright Contributors to the Open Cluster Management project
+
+package testutils
+
+import (
+        "context"
+        "fmt"
+
+        "github.com/onsi/ginkgo/v2"
+        "github.com/onsi/gomega"
+        gomegaTypes "github.com/onsi/gomega/types"
+        "k8s.io/apimachinery/pkg/api/errors"
+        "sigs.k8s.io/controller-runtime/pkg/client"
+)
+
+type Toolkit struct {
+        client.Client
+        EventuallyPoll        string
+        EventuallyTimeout     string
+        ConsistentlyPoll      string
+        ConsistentallyTimeout string
+        BackgroundCtx         context.Context //nolint:containedctx
+}
+
+func NewToolkit(client client.Client) Toolkit <span class="cov1" title="1">{
+        return Toolkit{
+                Client:                client,
+                EventuallyPoll:        "100ms",
+                EventuallyTimeout:     "1s",
+                ConsistentlyPoll:      "100ms",
+                ConsistentallyTimeout: "1s",
+                BackgroundCtx:         context.Background(),
+        }
+}</span>
+
+// cleanlyCreate creates the given object, and registers a callback to delete the object which
+// Ginkgo will call at the appropriate time. The error from the `Create` call is returned (so it
+// can be checked) and the `Delete` callback handles 'NotFound' errors as a success.
+func (tk Toolkit) CleanlyCreate(ctx context.Context, obj client.Object) error <span class="cov10" title="111">{
+        // Save and then re-set the GVK because the API call removes it
+        savedGVK := obj.GetObjectKind().GroupVersionKind()
+        createErr := tk.Create(ctx, obj)
+        obj.GetObjectKind().SetGroupVersionKind(savedGVK)
+
+        if createErr == nil </span><span class="cov9" title="104">{
+                ginkgo.DeferCleanup(func() </span><span class="cov9" title="104">{
+                        ginkgo.GinkgoWriter.Printf("Deleting %v %v/%v\n",
+                                obj.GetObjectKind().GroupVersionKind().Kind, obj.GetNamespace(), obj.GetName())
+
+                        if err := tk.Delete(tk.BackgroundCtx, obj); err != nil </span><span class="cov0" title="0">{
+                                if !errors.IsNotFound(err) </span><span class="cov0" title="0">{
+                                        // Use Fail in order to provide a custom message with useful information
+                                        ginkgo.Fail(fmt.Sprintf("Expected success or 'NotFound' error, got %v", err), 1)
+                                }</span>
+                        }
+                })
+        }
+
+        <span class="cov10" title="111">return createErr</span>
+}
+
+// EC runs assertions on asynchronous behavior, both *E*ventually and *C*onsistently,
+// using the polling and timeout settings of the toolkit. Its usage should feel familiar
+// to gomega users, simply skip the `.Should(...)` call and put your matcher as the second
+// parameter here.
+func (tk Toolkit) EC(
+        actualOrCtx interface{}, matcher gomegaTypes.GomegaMatcher, optionalDescription ...interface{},
+) bool <span class="cov0" title="0">{
+        gomega.Eventually(
+                actualOrCtx, tk.EventuallyTimeout, tk.EventuallyPoll,
+        ).Should(matcher, optionalDescription...)
+
+        return gomega.Consistently(
+                actualOrCtx, tk.ConsistentallyTimeout, tk.ConsistentlyPoll,
+        ).Should(matcher, optionalDescription...)
+}</span>
+</pre>
+		
+		<pre class="file" id="file7" style="display: none">// Copyright Contributors to the Open Cluster Management project
 
 package v1beta1
 
@@ -870,7 +947,7 @@ func init() <span class="cov8" title="1">{
 }</span>
 </pre>
 		
-		<pre class="file" id="file6" style="display: none">//go:build !ignore_autogenerated
+		<pre class="file" id="file8" style="display: none">//go:build !ignore_autogenerated
 
 // Copyright Contributors to the Open Cluster Management project
 
@@ -883,7 +960,7 @@ import (
 )
 
 // DeepCopyInto is an autogenerated deepcopy function, copying the receiver, writing into out. in must be non-nil.
-func (in *FakePolicy) DeepCopyInto(out *FakePolicy) <span class="cov10" title="121">{
+func (in *FakePolicy) DeepCopyInto(out *FakePolicy) <span class="cov10" title="137">{
         *out = *in
         out.TypeMeta = in.TypeMeta
         in.ObjectMeta.DeepCopyInto(&amp;out.ObjectMeta)
@@ -892,18 +969,18 @@ func (in *FakePolicy) DeepCopyInto(out *FakePolicy) <span class="cov10" title="1
 }</span>
 
 // DeepCopy is an autogenerated deepcopy function, copying the receiver, creating a new FakePolicy.
-func (in *FakePolicy) DeepCopy() *FakePolicy <span class="cov10" title="121">{
+func (in *FakePolicy) DeepCopy() *FakePolicy <span class="cov10" title="137">{
         if in == nil </span><span class="cov0" title="0">{
                 return nil
         }</span>
-        <span class="cov10" title="121">out := new(FakePolicy)
+        <span class="cov10" title="137">out := new(FakePolicy)
         in.DeepCopyInto(out)
         return out</span>
 }
 
 // DeepCopyObject is an autogenerated deepcopy function, copying the receiver, creating a new runtime.Object.
-func (in *FakePolicy) DeepCopyObject() runtime.Object <span class="cov9" title="112">{
-        if c := in.DeepCopy(); c != nil </span><span class="cov9" title="112">{
+func (in *FakePolicy) DeepCopyObject() runtime.Object <span class="cov9" title="128">{
+        if c := in.DeepCopy(); c != nil </span><span class="cov9" title="128">{
                 return c
         }</span>
         <span class="cov0" title="0">return nil</span>
@@ -942,7 +1019,7 @@ func (in *FakePolicyList) DeepCopyObject() runtime.Object <span class="cov1" tit
 }
 
 // DeepCopyInto is an autogenerated deepcopy function, copying the receiver, writing into out. in must be non-nil.
-func (in *FakePolicySpec) DeepCopyInto(out *FakePolicySpec) <span class="cov10" title="121">{
+func (in *FakePolicySpec) DeepCopyInto(out *FakePolicySpec) <span class="cov10" title="137">{
         *out = *in
         in.PolicyCoreSpec.DeepCopyInto(&amp;out.PolicyCoreSpec)
         in.TargetConfigMaps.DeepCopyInto(&amp;out.TargetConfigMaps)
@@ -959,7 +1036,7 @@ func (in *FakePolicySpec) DeepCopy() *FakePolicySpec <span class="cov0" title="0
 }
 
 // DeepCopyInto is an autogenerated deepcopy function, copying the receiver, writing into out. in must be non-nil.
-func (in *FakePolicyStatus) DeepCopyInto(out *FakePolicyStatus) <span class="cov10" title="121">{
+func (in *FakePolicyStatus) DeepCopyInto(out *FakePolicyStatus) <span class="cov10" title="137">{
         *out = *in
         in.PolicyCoreStatus.DeepCopyInto(&amp;out.PolicyCoreStatus)
 }</span>
@@ -975,7 +1052,7 @@ func (in *FakePolicyStatus) DeepCopy() *FakePolicyStatus <span class="cov0" titl
 }
 </pre>
 		
-		<pre class="file" id="file7" style="display: none">// Copyright Contributors to the Open Cluster Management project
+		<pre class="file" id="file9" style="display: none">// Copyright Contributors to the Open Cluster Management project
 
 package controllers
 
@@ -1017,12 +1094,12 @@ type FakePolicyReconciler struct {
 // RBAC for this fakepolicy's capabilities:
 //+kubebuilder:rbac:groups=core,resources=configmaps,verbs=get;list;watch
 
-func (r *FakePolicyReconciler) Reconcile(ctx context.Context, req ctrl.Request) (ctrl.Result, error) <span class="cov9" title="167">{
+func (r *FakePolicyReconciler) Reconcile(ctx context.Context, req ctrl.Request) (ctrl.Result, error) <span class="cov9" title="193">{
         log := log.FromContext(ctx)
 
         policy := &amp;fakev1beta1.FakePolicy{}
-        if err := r.Get(ctx, req.NamespacedName, policy); err != nil </span><span class="cov7" title="55">{
-                if errors.IsNotFound(err) </span><span class="cov7" title="55">{
+        if err := r.Get(ctx, req.NamespacedName, policy); err != nil </span><span class="cov7" title="65">{
+                if errors.IsNotFound(err) </span><span class="cov7" title="65">{
                         // Request object not found, probably deleted
                         return ctrl.Result{}, nil
                 }</span>
@@ -1032,18 +1109,18 @@ func (r *FakePolicyReconciler) Reconcile(ctx context.Context, req ctrl.Request) 
                 return ctrl.Result{}, err</span>
         }
 
-        <span class="cov8" title="112">r.doSelections(ctx, policy)
+        <span class="cov8" title="128">r.doSelections(ctx, policy)
 
-        if err := r.Status().Update(ctx, policy); err != nil </span><span class="cov1" title="1">{
+        if err := r.Status().Update(ctx, policy); err != nil </span><span class="cov5" title="14">{
                 log.Error(err, "Failed to update status")
 
                 return ctrl.Result{}, err
         }</span>
 
-        <span class="cov8" title="111">return ctrl.Result{}, nil</span>
+        <span class="cov8" title="114">return ctrl.Result{}, nil</span>
 }
 
-func (r *FakePolicyReconciler) doSelections(ctx context.Context, policy *fakev1beta1.FakePolicy) <span class="cov8" title="112">{
+func (r *FakePolicyReconciler) doSelections(ctx context.Context, policy *fakev1beta1.FakePolicy) <span class="cov8" title="128">{
         log := log.FromContext(ctx)
 
         nsCond := metav1.Condition{
@@ -1060,13 +1137,13 @@ func (r *FakePolicyReconciler) doSelections(ctx context.Context, policy *fakev1b
                 nsCond.Status = metav1.ConditionFalse
                 nsCond.Reason = "Error"
                 nsCond.Message = err.Error()
-        }</span> else<span class="cov8" title="108"> {
+        }</span> else<span class="cov8" title="124"> {
                 slices.Sort(selectedNamespaces)
 
                 nsCond.Message = fmt.Sprintf("%v", selectedNamespaces)
         }</span>
 
-        <span class="cov8" title="112">policy.Status.UpdateCondition(nsCond)
+        <span class="cov8" title="128">policy.Status.UpdateCondition(nsCond)
 
         dynCond := metav1.Condition{
                 Type:   "DynamicSelection",
@@ -1081,25 +1158,25 @@ func (r *FakePolicyReconciler) doSelections(ctx context.Context, policy *fakev1b
         })
 
         dynamicMatchedCMs, err := policy.Spec.TargetConfigMaps.GetMatchesDynamic(ctx, cmIface)
-        if err != nil </span><span class="cov4" title="12">{
+        if err != nil </span><span class="cov5" title="12">{
                 log.Error(err, "Failed to GetMatchesDynamic for the TargetConfigMaps",
                         "target", policy.Spec.TargetConfigMaps)
 
                 dynCond.Status = metav1.ConditionFalse
                 dynCond.Reason = "Error"
                 dynCond.Message = err.Error()
-        }</span> else<span class="cov8" title="100"> {
+        }</span> else<span class="cov8" title="116"> {
                 dynamicCMs := make([]string, len(dynamicMatchedCMs))
-                for i, cm := range dynamicMatchedCMs </span><span class="cov9" title="227">{
+                for i, cm := range dynamicMatchedCMs </span><span class="cov9" title="218">{
                         dynamicCMs[i] = cm.GetNamespace() + "/" + cm.GetName()
                 }</span>
 
-                <span class="cov8" title="100">slices.Sort(dynamicCMs)
+                <span class="cov8" title="116">slices.Sort(dynamicCMs)
 
                 dynCond.Message = fmt.Sprintf("%v", dynamicCMs)</span>
         }
 
-        <span class="cov8" title="112">policy.Status.UpdateCondition(dynCond)
+        <span class="cov8" title="128">policy.Status.UpdateCondition(dynCond)
 
         clientCond := metav1.Condition{
                 Type:   "ClientSelection",
@@ -1111,30 +1188,30 @@ func (r *FakePolicyReconciler) doSelections(ctx context.Context, policy *fakev1b
 
         if policy.Spec.TargetUsingReflection </span><span class="cov5" title="22">{
                 list = &amp;nucleusv1alpha1.ReflectiveResourceList{ClientList: &amp;corev1.ConfigMapList{}}
-        }</span> else<span class="cov8" title="90"> {
+        }</span> else<span class="cov8" title="106"> {
                 list = &amp;configMapResList{}
         }</span>
 
-        <span class="cov8" title="112">clientMatchedCMs, err := policy.Spec.TargetConfigMaps.GetMatches(ctx, r.Client, list)
-        if err != nil </span><span class="cov4" title="12">{
+        <span class="cov8" title="128">clientMatchedCMs, err := policy.Spec.TargetConfigMaps.GetMatches(ctx, r.Client, list)
+        if err != nil </span><span class="cov5" title="12">{
                 log.Error(err, "Failed to GetMatches for the TargetConfigMaps",
                         "target", policy.Spec.TargetConfigMaps)
 
                 clientCond.Status = metav1.ConditionFalse
                 clientCond.Reason = "Error"
                 clientCond.Message = err.Error()
-        }</span> else<span class="cov8" title="100"> {
+        }</span> else<span class="cov8" title="116"> {
                 clientCMs := make([]string, len(clientMatchedCMs))
-                for i, cm := range dynamicMatchedCMs </span><span class="cov9" title="227">{
+                for i, cm := range dynamicMatchedCMs </span><span class="cov9" title="218">{
                         clientCMs[i] = cm.GetNamespace() + "/" + cm.GetName()
                 }</span>
 
-                <span class="cov8" title="100">slices.Sort(clientCMs)
+                <span class="cov8" title="116">slices.Sort(clientCMs)
 
                 clientCond.Message = fmt.Sprintf("%v", clientCMs)</span>
         }
 
-        <span class="cov8" title="112">policy.Status.UpdateCondition(clientCond)
+        <span class="cov8" title="128">policy.Status.UpdateCondition(clientCond)
 
         policy.Status.SelectionComplete = true</span>
 }
@@ -1146,16 +1223,16 @@ type configMapResList struct {
 // ensure configMapResList implements ResourceList
 var _ nucleusv1beta1.ResourceList = (*configMapResList)(nil)
 
-func (l *configMapResList) Items() ([]client.Object, error) <span class="cov8" title="86">{
+func (l *configMapResList) Items() ([]client.Object, error) <span class="cov8" title="102">{
         items := make([]client.Object, len(l.ConfigMapList.Items))
-        for i := range l.ConfigMapList.Items </span><span class="cov10" title="278">{
+        for i := range l.ConfigMapList.Items </span><span class="cov10" title="262">{
                 items[i] = &amp;l.ConfigMapList.Items[i]
         }</span>
 
-        <span class="cov8" title="86">return items, nil</span>
+        <span class="cov8" title="102">return items, nil</span>
 }
 
-func (l *configMapResList) ObjectList() client.ObjectList <span class="cov8" title="86">{
+func (l *configMapResList) ObjectList() client.ObjectList <span class="cov8" title="102">{
         return &amp;l.ConfigMapList
 }</span>
 
@@ -1167,7 +1244,7 @@ func (r *FakePolicyReconciler) SetupWithManager(mgr ctrl.Manager) error <span cl
 }</span>
 </pre>
 		
-		<pre class="file" id="file8" style="display: none">// Copyright Contributors to the Open Cluster Management project
+		<pre class="file" id="file10" style="display: none">// Copyright Contributors to the Open Cluster Management project
 
 package fakepolicy
 
@@ -1314,6 +1391,69 @@ func Run(parentCtx context.Context, cfg *rest.Config) error <span class="cov8" t
 
         <span class="cov8" title="1">return nil</span>
 }
+</pre>
+		
+		<pre class="file" id="file11" style="display: none">// Copyright Contributors to the Open Cluster Management project
+
+package utils
+
+import (
+        "embed"
+
+        . "github.com/onsi/gomega"
+        metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
+        "k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
+        "k8s.io/apimachinery/pkg/util/yaml"
+
+        nucleusv1beta1 "open-cluster-management.io/governance-policy-nucleus/api/v1beta1"
+        fakev1beta1 "open-cluster-management.io/governance-policy-nucleus/test/fakepolicy/api/v1beta1"
+)
+
+//go:embed testdata/*
+var testfiles embed.FS
+
+// Unmarshals the given YAML file in testdata/ into an unstructured.Unstructured
+func FromTestdata(name string) unstructured.Unstructured <span class="cov8" title="33">{
+        objYAML, err := testfiles.ReadFile("testdata/" + name)
+        ExpectWithOffset(1, err).ToNot(HaveOccurred())
+
+        m := make(map[string]interface{})
+        ExpectWithOffset(1, yaml.UnmarshalStrict(objYAML, &amp;m)).To(Succeed())
+
+        return unstructured.Unstructured{Object: m}
+}</span>
+
+func SampleFakePolicy() fakev1beta1.FakePolicy <span class="cov10" title="64">{
+        return fakev1beta1.FakePolicy{
+                TypeMeta: metav1.TypeMeta{
+                        APIVersion: "policy.open-cluster-management.io/v1beta1",
+                        Kind:       "FakePolicy",
+                },
+                ObjectMeta: metav1.ObjectMeta{
+                        Name:      "fakepolicy-sample",
+                        Namespace: "default",
+                },
+                Spec: fakev1beta1.FakePolicySpec{
+                        PolicyCoreSpec: nucleusv1beta1.PolicyCoreSpec{
+                                Severity:          "low",
+                                RemediationAction: "inform",
+                                NamespaceSelector: nucleusv1beta1.NamespaceSelector{
+                                        LabelSelector: &amp;metav1.LabelSelector{},
+                                        Include:       []nucleusv1beta1.NonEmptyString{"*"},
+                                        Exclude:       []nucleusv1beta1.NonEmptyString{"kube-*"},
+                                },
+                        },
+                        TargetConfigMaps: nucleusv1beta1.Target{
+                                LabelSelector: &amp;metav1.LabelSelector{
+                                        MatchExpressions: []metav1.LabelSelectorRequirement{{
+                                                Key:      "sample",
+                                                Operator: metav1.LabelSelectorOpExists,
+                                        }},
+                                },
+                        },
+                },
+        }
+}</span>
 </pre>
 		
 		</div>
